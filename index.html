@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grupo 4 - Grafos y Aplicaciones Reales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "azul-medio": "#002C9E",
+              "azul-oscuro": "#000E32",
+              cyan: "#3FE0CC",
+              "cyan-claro": "#85E6E6",
+              "rojo-oscuro": "#990000",
+              naranja: "#FF3F00",
+              amarillo: "#FFB200",
+              "verde-oliva": "#7F9959",
+              "verde-oscuro": "#007F00",
+              "verde-lima": "#7FFF00",
+              gris: "#3F3F3F",
+              magenta: "#9C2A4C",
+            },
+            fontFamily: {
+              sans: ["Montserrat", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #f8f9fa;
+      }
+      .slide {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+        padding: 3rem 4rem;
+        flex-direction: column;
+      }
+      .slide.active {
+        display: flex;
+      }
+      .nav-button {
+        position: fixed;
+        bottom: 2rem;
+        padding: 0.5rem 1rem;
+        background-color: #002c9e;
+        color: white;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        font-weight: 600;
+        z-index: 50;
+      }
+      .nav-button:hover {
+        background-color: #000e32;
+      }
+      #prev-btn {
+        left: 2rem;
+      }
+      #next-btn {
+        right: 2rem;
+      }
+      .slide-counter {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #3f3f3f;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+      .content-box {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        box-shadow:
+          0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #e5e7eb;
+        padding: 0.75rem 1rem;
+        text-align: left;
+      }
+      th {
+        background-color: #f3f4f6;
+        color: #002c9e;
+        font-weight: 600;
+      }
+      tr:nth-child(even) {
+        background-color: #f9fafb;
+      }
+    </style>
+  </head>
+  <body class="text-gris font-sans">
+    <!-- Diapositiva 1: Portada -->
+    <div class="slide active" id="slide-1">
+      <div
+        class="content-box items-center text-center border-t-8 border-azul-medio"
+      >
+        <div class="flex items-center justify-center gap-6">
+          <img
+            src="https://curc.unah.edu.hn/themes/portalunah-new/assets/images/logo-unah.png"
+            alt=""
+            width="120"
+          />
+          <img
+            src="https://curc.unah.edu.hn/assets/assets/careers/icons/is.png"
+            alt=""
+            width="70"
+          />
+        </div>
+
+        <h3 class="text-azul-medio font-semibold tracking-wider uppercase mb-2">
+          Universidad Nacional Autónoma de Honduras
+        </h3>
+        <h4 class="text-gray-500 mb-8">
+          Ingeniería en Sistemas Computacionales | Estructura de Datos
+        </h4>
+        <h1 class="text-5xl font-bold text-azul-oscuro mb-6">
+          Análisis y Aplicación de Árboles y Grafos
+        </h1>
+        <div class="w-24 h-1 bg-naranja mx-auto mb-6"></div>
+        <h2 class="text-3xl text-azul-medio font-medium mb-12">
+          Grupo 4 - Grafos y Aplicaciones Reales
+        </h2>
+
+        <ul class="list-disc list-inside text-lg space-y-2">
+          <li>
+            <strong>Integrantes:</strong> Erin Yareth, Fernando Rivera, Angela
+            Sofía, Angel Castillo
+          </li>
+          <li><strong>Profesor:</strong> Msc. Elías Flores</li>
+          <li><strong>Fecha de Presentación:</strong> 22 de Junio de 2026</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Diapositiva 2: Persona 1 - Qué es un grafo -->
+    <div class="slide" id="slide-2">
+      <div
+        class="flex justify-between items-end mb-6 border-b-2 border-naranja pb-2"
+      >
+        <h2 class="text-3xl font-bold text-azul-oscuro">¿Qué es un Grafo?</h2>
+      </div>
+      <div class="content-box">
+        <div class="grid grid-cols-2 gap-8 h-full items-center">
+          <div>
+            <h3 class="text-2xl font-bold text-azul-medio mb-4">
+              Definición Formal
+            </h3>
+            <p class="text-lg leading-relaxed mb-6">
+              Un grafo es una <strong>estructura de datos no lineal</strong>,
+              fundamental en las matemáticas discretas y las ciencias de la
+              computación. Formalmente se define como un par
+              <strong>G = (V, E)</strong>, donde <strong>V</strong> representa
+              un conjunto de vértices y <strong>E</strong> un conjunto de
+              aristas.
+            </p>
+            <div class="bg-gray-50 p-4 border-l-4 border-cyan rounded">
+              <p class="text-lg font-medium text-gray-700">
+                A diferencia de los arreglos o listas que son lineales, los
+                grafos permiten modelar escenarios donde las relaciones son
+                complejas, en forma de red.
+              </p>
+            </div>
+          </div>
+          <div class="bg-blue-50 p-6 rounded-lg border border-blue-100">
+            <h3 class="text-xl font-bold text-azul-oscuro mb-3">
+              Propósito y Utilidad
+            </h3>
+            <ul class="list-disc list-inside text-lg space-y-3">
+              <li>
+                <strong>Abstracción de la realidad:</strong> Permiten
+                digitalizar problemas físicos (como el mapa de Comayagua).
+              </li>
+              <li>
+                <strong>Análisis de conectividad:</strong> Ayudan a responder
+                preguntas como "¿Es posible llegar de A hasta B?".
+              </li>
+              <li>
+                <strong>Optimización:</strong> Son la base para algoritmos de
+                búsqueda y encontrar el camino más eficiente.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 3: Persona 2 - Vértice y Arista -->
+    <div class="slide" id="slide-3">
+      <div
+        class="flex justify-between items-end mb-6 border-b-2 border-naranja pb-2"
+      >
+        <h2 class="text-3xl font-bold text-azul-oscuro">
+          Anatomía de un Grafo: Vértices y Aristas
+        </h2>
+      </div>
+      <div class="content-box">
+        <p class="text-xl mb-6">
+          Para comprender y construir un grafo, es crucial diseccionar sus dos
+          componentes atómicos:
+        </p>
+
+        <div class="grid grid-cols-2 gap-8 flex-grow">
+          <div
+            class="flex flex-col bg-white border border-gray-200 shadow-sm rounded-lg overflow-hidden"
+          >
+            <div class="bg-azul-medio p-4">
+              <h3 class="text-2xl font-bold text-white text-center">
+                Vértices (Nodos)
+              </h3>
+            </div>
+            <div class="p-6 flex-grow">
+              <p class="text-lg mb-4">
+                Son las <strong>entidades fundamentales</strong> del grafo.
+                Representan los "objetos" o "puntos" de interés.
+              </p>
+              <h4 class="font-bold text-azul-oscuro mb-2">
+                Propiedades clave:
+              </h4>
+              <ul
+                class="list-disc list-inside text-lg space-y-2 mb-4 text-gray-700"
+              >
+                <li>
+                  Tienen un <strong>grado</strong> (número de aristas conectadas
+                  a él).
+                </li>
+                <li>Pueden almacenar información o atributos.</li>
+              </ul>
+              <div
+                class="bg-gray-50 p-3 rounded border-l-2 border-azul-medio text-base"
+              >
+                <img src="./imgs/vertice.png" alt="" />
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="flex flex-col bg-white border border-gray-200 shadow-sm rounded-lg overflow-hidden"
+          >
+            <div class="bg-naranja p-4">
+              <h3 class="text-2xl font-bold text-white text-center">
+                Aristas (Enlaces)
+              </h3>
+            </div>
+            <div class="p-6 flex-grow">
+              <p class="text-lg mb-4">
+                Son las <strong>relaciones o conexiones</strong> que unen un par
+                de vértices. Dictan cómo interactúan los nodos.
+              </p>
+              <h4 class="font-bold text-azul-oscuro mb-2">
+                Propiedades clave:
+              </h4>
+              <ul
+                class="list-disc list-inside text-lg space-y-2 mb-4 text-gray-700"
+              >
+                <li>
+                  Determinan la <strong>adyacencia</strong> entre dos nodos.
+                </li>
+                <li>Pueden tener dirección y peso.</li>
+              </ul>
+              <div
+                class="bg-gray-50 p-3 rounded border-l-2 border-naranja text-base"
+              >
+                <img src="./imgs/arista.png" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 4: Persona 3 - Dirigido vs No dirigido -->
+    <div class="slide" id="slide-4">
+      <div
+        class="flex justify-between items-end mb-6 border-b-2 border-naranja pb-2"
+      >
+        <h2 class="text-3xl font-bold text-azul-oscuro">
+          Grafos Dirigidos vs. No Dirigidos
+        </h2>
+      </div>
+      <div class="content-box">
+        <p class="text-xl mb-6 text-center max-w-4xl mx-auto">
+          La principal diferencia estructural en los grafos recae en
+          <strong>cómo fluye la información o el tránsito</strong> a través de
+          sus aristas.
+        </p>
+
+        <div class="grid grid-cols-2 gap-10">
+          <div class="p-6 bg-gray-50 border border-gray-200 rounded-lg">
+            <div class="flex items-center gap-3 mb-4">
+              <div
+                class="w-8 h-8 rounded-full bg-azul-medio text-white flex items-center justify-center font-bold"
+              >
+                ↔
+              </div>
+              <h3 class="text-2xl font-bold text-azul-medio">
+                Grafo No Dirigido
+              </h3>
+            </div>
+            <p class="text-lg mb-4 leading-relaxed">
+              Las relaciones son <strong>bidireccionales y simétricas</strong>.
+              Si existe una arista entre el Nodo A y el Nodo B, se puede viajar
+              de A hacia B, y de B hacia A sin restricciones.
+            </p>
+            <div class="bg-white p-4 rounded shadow-sm">
+              <span class="font-semibold text-verde-oliva">Ejemplos:</span> Una
+              red de computadoras LAN, amistades en Facebook, o calles de doble
+              vía.
+            </div>
+
+            <img
+              src="./imgs/nodirigido.png"
+              alt=""
+              class="mt-6 rounded-lg shadow"
+            />
+          </div>
+
+          <div
+            class="p-6 bg-blue-50 border-2 border-azul-medio rounded-lg relative overflow-hidden"
+          >
+            <div
+              class="absolute top-0 right-0 bg-naranja text-white px-3 py-1 rounded-bl-lg text-sm font-bold shadow"
+            >
+              El usado en nuestro proyecto
+            </div>
+            <div class="flex items-center gap-3 mb-4 mt-2">
+              <div
+                class="w-8 h-8 rounded-full bg-naranja text-white flex items-center justify-center font-bold"
+              >
+                →
+              </div>
+              <h3 class="text-2xl font-bold text-azul-oscuro">
+                Grafo Dirigido (DiGraph)
+              </h3>
+            </div>
+            <p class="text-lg mb-4 leading-relaxed">
+              Las aristas tienen una <strong>dirección específica</strong>. Una
+              conexión de A hacia B no implica que exista un retorno de B hacia
+              A, a menos que haya otra arista explícita.
+            </p>
+            <img
+              src="./imgs/dirigido.png"
+              alt=""
+              class="mt-6 rounded-lg shadow"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 5: Persona 4 - Grafo ponderado -->
+    <div class="slide" id="slide-5">
+      <div
+        class="flex justify-between items-end mb-6 border-b-2 border-naranja pb-2"
+      >
+        <h2 class="text-3xl font-bold text-azul-oscuro">
+          El Grafo Ponderado y los Costos
+        </h2>
+      </div>
+      <div class="content-box">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-8 items-center h-full">
+          <div class="md:col-span-3">
+            <h3 class="text-2xl font-bold text-azul-medio mb-4">
+              ¿Qué es la Ponderación?
+            </h3>
+            <p class="text-lg mb-4">
+              Un grafo ponderado (o con pesos) es aquel donde a cada arista se
+              le asigna un <strong>valor numérico</strong>. Este valor
+              representa el "costo" de transitar por esa conexión.
+            </p>
+            <p class="text-lg mb-6">
+              Si los grafos no tuvieran pesos, un algoritmo pensaría que todas
+              las rutas tienen el mismo valor, contando únicamente el número de
+              "saltos" (nodos) sin importar la distancia real.
+            </p>
+
+            <div
+              class="bg-gray-50 p-5 rounded-lg border-l-4 border-verde-oscuro"
+            >
+              <h4 class="text-xl font-bold text-verde-oscuro mb-2">
+                Tipos comunes de pesos:
+              </h4>
+              <ul class="grid grid-cols-2 gap-2 text-base text-gray-700">
+                <li>• Distancia en metros/kilómetros</li>
+                <li>• Tiempo de viaje (minutos)</li>
+                <li>• Nivel de tráfico</li>
+                <li>• Costo económico (peajes)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Diapositiva 7: Caso Práctico -->
+    <div class="slide" id="slide-6">
+      <h2
+        class="text-3xl font-bold text-azul-oscuro mb-6 border-b-2 border-naranja pb-2"
+      >
+        Caso de Estudio: Comayagua, Honduras
+      </h2>
+      <div class="content-box">
+        <div class="flex flex-row gap-8 h-full items-center">
+          <div class="w-1/2">
+            <h3 class="text-2xl font-bold text-azul-medio mb-4">
+              Metodología de Extracción
+            </h3>
+            <ul class="list-disc list-inside text-lg space-y-4 mb-6">
+              <li><strong>Fuente de Datos:</strong> OpenStreetMap</li>
+              <li><strong>Herramienta:</strong> Librería Python OSMnx</li>
+              <li>
+                <strong>Representación:</strong> Grafo Dirigido Ponderado
+                (DiGraph)
+              </li>
+              <li>
+                <strong>Área Mapeada:</strong> Red vial de la ciudad de
+                Comayagua
+              </li>
+            </ul>
+            <p
+              class="text-lg text-gray-600 bg-gray-50 p-4 rounded border-l-4 border-verde-oliva"
+            >
+              El objetivo de la actividad fue diseñar un grafo representativo de
+              las rutas entre puntos clave de la ciudad y aplicar el algoritmo
+              A* para calcular rutas eficientes.
+            </p>
+          </div>
+          <div class="w-1/2">
+            <img
+              src="./imgs/trayecto.jpeg"
+              alt="Mapa de Comayagua"
+              class="rounded-lg shadow-lg border border-gray-200"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 8: Estadísticas del Grafo -->
+    <div class="slide" id="slide-7">
+      <h2
+        class="text-3xl font-bold text-azul-oscuro mb-6 border-b-2 border-naranja pb-2"
+      >
+        Topología y Estadísticas de la Red
+      </h2>
+
+      <div class="content-box overflow-y-scroll">
+        <div class="h-96 overflow-y-auto">
+          <img
+            src="./imgs/recorrido.jpeg"
+            alt="Mapa de Comayagua"
+            class="w-full rounded-lg shadow-lg border border-gray-200"
+          />
+        </div>
+
+        <h3 class="text-xl font-bold text-azul-medio mb-6">
+          Datos Extraídos de la Red Vial de Comayagua
+        </h3>
+        <div class="grid grid-cols-2 gap-8 mb-8">
+          <div
+            class="bg-white border-2 border-cyan-claro rounded-xl p-6 text-center shadow-sm"
+          >
+            <div class="text-5xl font-bold text-azul-oscuro mb-2">4,357</div>
+            <div
+              class="text-lg font-medium text-gray-600 uppercase tracking-wide"
+            >
+              Vértices (Nodos)
+            </div>
+          </div>
+          <div
+            class="bg-white border-2 border-cyan-claro rounded-xl p-6 text-center shadow-sm"
+          >
+            <div class="text-5xl font-bold text-azul-oscuro mb-2">11,839</div>
+            <div
+              class="text-lg font-medium text-gray-600 uppercase tracking-wide"
+            >
+              Aristas (Enlaces)
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-4">
+          <div
+            class="bg-gray-50 p-4 border border-gray-200 rounded-lg text-center"
+          >
+            <div class="text-sm text-gray-500 mb-1">Estado del Grafo</div>
+            <div class="text-xl font-bold text-verde-oscuro">Conexo (Sí)</div>
+          </div>
+          <div
+            class="bg-gray-50 p-4 border border-gray-200 rounded-lg text-center"
+          >
+            <div class="text-sm text-gray-500 mb-1">Grado Mínimo</div>
+            <div class="text-xl font-bold text-azul-medio">1</div>
+          </div>
+          <div
+            class="bg-gray-50 p-4 border border-gray-200 rounded-lg text-center"
+          >
+            <div class="text-sm text-gray-500 mb-1">Grado Máximo</div>
+            <div class="text-xl font-bold text-rojo-oscuro">10</div>
+          </div>
+          <div
+            class="bg-gray-50 p-4 border border-gray-200 rounded-lg text-center"
+          >
+            <div class="text-sm text-gray-500 mb-1">Grado Promedio</div>
+            <div class="text-xl font-bold text-naranja">5.43</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 9: Resultados de Rutas A* -->
+    <div class="slide" id="slide-8">
+      <h2
+        class="text-3xl font-bold text-azul-oscuro mb-6 border-b-2 border-naranja pb-2"
+      >
+        Resultados: Búsqueda de Rutas con Algoritmo A*
+      </h2>
+      <div class="content-box">
+        <p class="text-lg mb-6">
+          Implementación de A* utilizando la heurística euclidiana para
+          optimizar las distancias.
+        </p>
+        <div
+          class="overflow-hidden rounded-lg border border-gray-200 shadow-sm"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th class="w-16 text-center">Ruta</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th class="w-32 text-center">Nodos</th>
+                <th class="w-32 text-right">Distancia</th>
+              </tr>
+            </thead>
+            <tbody class="text-lg">
+              <tr>
+                <td class="text-center font-bold text-azul-medio">4</td>
+                <td class="font-medium">Parque Central</td>
+                <td class="font-medium">UNAH Comayagua</td>
+                <td class="text-center text-gray-600">21</td>
+                <td class="text-right font-bold text-naranja">6.18 km</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 10: Aplicaciones Reales en Informática -->
+    <div class="slide" id="slide-9">
+      <h2
+        class="text-3xl font-bold text-azul-oscuro mb-6 border-b-2 border-naranja pb-2"
+      >
+        Aplicaciones de Grafos en Informática
+      </h2>
+      <div class="content-box">
+        <div class="grid grid-cols-2 gap-8">
+          <div>
+            <h3
+              class="text-xl font-bold text-azul-medio mb-4 flex items-center"
+            >
+              Redes y Telecomunicaciones
+            </h3>
+            <p class="text-lg mb-6">
+              Modelado de topologías de red, ruteo de paquetes IP, y análisis de
+              vulnerabilidad estructural en sistemas de comunicación.
+            </p>
+
+            <h3
+              class="text-xl font-bold text-azul-medio mb-4 flex items-center"
+            >
+              Sistemas de Información Geográfica (GIS)
+            </h3>
+            <p class="text-lg">
+              Aplicaciones como Google Maps o Waze utilizan grafos dirigidos
+              ponderados para calcular rutas en tiempo real considerando
+              variables dinámicas como el tráfico.
+            </p>
+          </div>
+          <div>
+            <h3
+              class="text-xl font-bold text-azul-medio mb-4 flex items-center"
+            >
+              Ciencia de Datos y Redes Sociales
+            </h3>
+            <p class="text-lg mb-6">
+              Análisis de redes sociales (vértices = usuarios, aristas =
+              amistades/interacciones), algoritmos de recomendación e
+              identificación de comunidades.
+            </p>
+
+            <h3
+              class="text-xl font-bold text-azul-medio mb-4 flex items-center"
+            >
+              Inteligencia Artificial
+            </h3>
+            <p class="text-lg">
+              Redes neuronales, toma de decisiones (árboles y grafos de
+              estados), y pathfinding en videojuegos donde personajes autónomos
+              deben evadir obstáculos.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 11: Conclusiones -->
+    <div class="slide" id="slide-10">
+      <h2
+        class="text-3xl font-bold text-azul-oscuro mb-6 border-b-2 border-naranja pb-2"
+      >
+        Conclusiones
+      </h2>
+      <div class="content-box">
+        <div class="space-y-6">
+          <div class="flex gap-4">
+            <div
+              class="w-12 h-12 bg-azul-medio rounded-full text-white flex items-center justify-center font-bold text-xl flex-shrink-0"
+            >
+              1
+            </div>
+            <p class="text-xl pt-2">
+              Los grafos proporcionan una abstracción matemática poderosa para
+              modelar problemas espaciales reales, permitiendo digitalizar
+              infraestructuras complejas como la red vial de Comayagua.
+            </p>
+          </div>
+          <div class="flex gap-4">
+            <div
+              class="w-12 h-12 bg-naranja rounded-full text-white flex items-center justify-center font-bold text-xl flex-shrink-0"
+            >
+              2
+            </div>
+            <p class="text-xl pt-2">
+              El algoritmo A* demuestra alta eficiencia en la búsqueda de rutas
+              al utilizar heurísticas, calculando exitosamente caminos como los
+              7.80 km entre el Aeropuerto Soto Cano y el Parque Central.
+            </p>
+          </div>
+          <div class="flex gap-4">
+            <div
+              class="w-12 h-12 bg-verde-oliva rounded-full text-white flex items-center justify-center font-bold text-xl flex-shrink-0"
+            >
+              3
+            </div>
+            <p class="text-xl pt-2">
+              La implementación práctica utilizando OpenStreetMap consolida los
+              conceptos teóricos de Estructuras de Datos, demostrando su vital
+              importancia en la ingeniería de software moderna.
+            </p>
+          </div>
+        </div>
+        <div class="mt-auto text-center pt-8 border-t border-gray-200">
+          <h3 class="text-xl font-bold text-azul-oscuro">
+            ¡Gracias por su atención!
+          </h3>
+          <p class="text-gray-500 mt-2">
+            Grupo 4 | Sección de Preguntas y Respuestas
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <button class="nav-button" id="prev-btn" onclick="changeSlide(-1)">
+      Anterior
+    </button>
+    <button class="nav-button" id="next-btn" onclick="changeSlide(1)">
+      Siguiente
+    </button>
+    <div class="slide-counter hidden" id="counter">1 / 11</div>
+
+    <script>
+      let currentSlide = 1;
+      const totalSlides = 10;
+
+      function changeSlide(direction) {
+        document
+          .getElementById(`slide-${currentSlide}`)
+          .classList.remove("active");
+
+        currentSlide += direction;
+
+        if (currentSlide < 1) currentSlide = 1;
+        if (currentSlide > totalSlides) currentSlide = totalSlides;
+
+        document
+          .getElementById(`slide-${currentSlide}`)
+          .classList.add("active");
+        document.getElementById("counter").innerText =
+          `${currentSlide} / ${totalSlides}`;
+
+        document.getElementById("prev-btn").style.display =
+          currentSlide === 1 ? "none" : "block";
+        document.getElementById("next-btn").style.display =
+          currentSlide === totalSlides ? "none" : "block";
+      }
+
+      // Inicializar botones
+      document.getElementById("prev-btn").style.display = "none";
+
+      // Soporte para teclado
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "Space") {
+          changeSlide(1);
+        } else if (e.key === "ArrowLeft") {
+          changeSlide(-1);
+        }
+      });
+    </script>
+  </body>
+</html>
