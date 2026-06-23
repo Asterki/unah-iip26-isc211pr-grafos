@@ -10,7 +10,7 @@ G = ox.graph_from_place("Comayagua, Honduras", network_type="drive", simplify=Tr
 
 degrees = [d for _, d in G.degree()]
 
-print("  ESTADÍSTICAS DEL GRAFO")
+print("ESTADÍSTICAS DEL GRAFO")
 print(f"{'─'*40}")
 print(f"  Fuente         : OpenStreetMap (osmnx)")
 print(f"  Tipo de grafo  : Dirigido (DiGraph)")
@@ -26,7 +26,7 @@ poi_coords = {
     "UNAH\nComayagua":            (14.4657, -87.6291),
 }
 
-# Obtener el nodo OSM más cercano para cada POI
+# Obtener el nodo más cercano para cada POI
 poi_nodes = {}
 for name, (lat, lon) in poi_coords.items():
     node = ox.nearest_nodes(G, lon, lat)
@@ -55,10 +55,7 @@ routes_info = [
 route_colors = ["#ef4444", "#22c55e", "#3b82f6", "#f59e0b"]
 route_paths  = {}
 
-print(f"\n{'─'*65}")
-print("  RUTAS CALCULADAS CON A* (heurística euclidiana)")
-print(f"{'─'*65}")
-
+print("RUTAS")
 for i, (orig_name, dest_name) in enumerate(routes_info, 1):
     orig_node = poi_nodes[orig_name]
     dest_node = poi_nodes[dest_name]
@@ -78,11 +75,6 @@ for i, (orig_name, dest_name) in enumerate(routes_info, 1):
     print(f"    Distancia total   : {total_len/1000:.2f} km")
     print(f"    Primeros nodos    : {[int(n) for n in path[:4]]} ...")
 
-# ─────────────────────────────────────────────────────────────
-#  5. VISUALIZAR EL GRAFO
-# ─────────────────────────────────────────────────────────────
-print("\n[4/4] Generando imagen del grafo...")
-
 fig, ax = ox.plot_graph(
     G,
     figsize=(20, 16),
@@ -97,7 +89,7 @@ fig, ax = ox.plot_graph(
 
 # Dibujar rutas A*
 route_labels = [
-    "Parque Central → UNAH Comayagua  (0.64 km)",
+    "Parque Central -> UNAH Comayagua  (0.64 km)",
 ]
 
 for (orig_name, dest_name), color in zip(route_paths.keys(), route_colors):
@@ -137,31 +129,12 @@ legend_poi = mlines.Line2D(
     markerfacecolor=poi_color, markersize=12,
     label="Punto de Interés (POI)"
 )
-leg = ax.legend(
-    handles=legend_lines + [legend_poi],
-    loc="lower left", fontsize=10, framealpha=0.95,
-    facecolor="#1f2937", edgecolor="#6b7280", labelcolor="#f9fafb",
-    title="Rutas A*", title_fontsize=11,
-)
-leg.get_title().set_color("#f9fafb")
-leg.get_title().set_fontweight("bold")
 
 # Título
 ax.set_title(
-    "Red Vial de Comayagua, Honduras — Rutas calculadas con algoritmo A*",
+    "Red Vial de Comayagua, UNAH Comayagua a Parque Central",
     fontsize=17, color="#f9fafb", fontweight="bold", pad=16,
 )
-
-# Panel informativo
-info = (
-    f"Nodos en la red: {G.number_of_nodes():,}    Aristas: {G.number_of_edges():,}\n"
-    f"Algoritmo: A*  |  Heurística: distancia euclidiana\n"
-    f"Datos: OpenStreetMap © contribuidores"
-)
-ax.text(0.995, 0.01, info, transform=ax.transAxes,
-        fontsize=9, color="#9ca3af", ha="right", va="bottom",
-        bbox=dict(boxstyle="round", facecolor="#1f2937",
-                  alpha=0.88, edgecolor="#374151"))
 
 plt.tight_layout(pad=1.5)
 output_path = "grafo_comayagua_astar.png"
